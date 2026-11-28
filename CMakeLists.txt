@@ -10,7 +10,7 @@ define("cmake/CMakeConfig.h" "cmakecfg.h")
 
 # Reuse parent-provided Core targets, or select source or installed consumption.
 option(CATALYST_ARCANE_USE_INSTALLED_CORE "Consume an installed CatalystCore package" OFF)
-set(CATALYST_CORE_REVISION "d38bc2ad20a34dcfa91c2ea61ce914e3ce40e15c" CACHE STRING "Core source revision")
+set(CATALYST_CORE_REVISION "79495520f4675ddb167a245b006301319cb1a4a1" CACHE STRING "Core source revision")
 if(NOT TARGET Catalyst::catalyst)
     if(CATALYST_ARCANE_USE_INSTALLED_CORE)
         find_package(CatalystCore 1.0.0 EXACT CONFIG REQUIRED GLOBAL)
