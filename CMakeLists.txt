@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 4.3.0)
+project(arcane C CXX)
+if(PROJECT_IS_TOP_LEVEL)
+    set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+endif()
+include("${PROJECT_SOURCE_DIR}/cmake/CMakeInit.cmake" REQUIRED)
+metadata("arcane" 1 0 0 "alpha.1" "Reusable C ABI modules for CatalystUI.")
+configure("${TARGET_VENDOR}" "${TARGET_SYSTEM}" "${TARGET_ARCHITECTURE}")
+define("cmake/CMakeConfig.h" "cmakecfg.h")
+
+# Reuse parent-provided Core targets, or select source or installed consumption.
+option(CATALYST_ARCANE_USE_INSTALLED_CORE "Consume an installed CatalystCore package" OFF)
+set(CATALYST_CORE_REVISION "d38bc2ad20a34dcfa91c2ea61ce914e3ce40e15c" CACHE STRING "Core source revision")
+if(NOT TARGET Catalyst::catalyst)
+    if(CATALYST_ARCANE_USE_INSTALLED_CORE)
+        find_package(CatalystCore 1.0.0 EXACT CONFIG REQUIRED GLOBAL)
+    else()
+        include(FetchContent)
+        FetchContent_Declare(
+            CatalystCore
+            GIT_REPOSITORY https://github.com/catalystui/lib-core-c.git
+            GIT_TAG "${CATALYST_CORE_REVISION}"
+            GIT_SUBMODULES cmake
+        )
+        FetchContent_MakeAvailable(CatalystCore)
+    endif()
+endif()
+if(NOT TARGET Catalyst::catalyst)
+    message(FATAL_ERROR "Arcane requires the Core target Catalyst::catalyst.")
+endif()
+
+# Module targets and their specific Core dependencies will be defined here.

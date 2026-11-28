@@ -1,0 +1,21 @@
+{
+    "navigation": [
+        {
+            "title": "Overview",
+            "path": "/",
+            "alignment": "block",
+            "children": [
+                {
+                    "title": "Assumptions",
+                    "path": "/assumptions",
+                    "alignment": "block"
+                }
+            ]
+        },
+        {
+            "title": "API Reference",
+            "path": "/api-reference",
+            "alignment": "block"
+        }
+    ]
+}

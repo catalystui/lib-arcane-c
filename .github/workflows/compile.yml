@@ -1,0 +1,85 @@
+name: Compile
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: C90 / C++98 (x86)
+            c: 90
+            cpp: 98
+            arch: x86
+            flags: -m32
+          - name: C99 / C++11 (x64)
+            c: 99
+            cpp: 11
+            arch: x64
+            flags: -m64
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build dependencies
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m pip install 'cmake>=4.3,<5'
+          if ('${{ matrix.arch }}' -eq 'x86') {
+            sudo apt-get update
+            sudo apt-get install -y gcc-multilib g++-multilib
+          }
+
+      - name: Configure
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cmake -S . -B target/ci -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ `
+            -DCMAKE_C_STANDARD=${{ matrix.c }} -DCMAKE_CXX_STANDARD=${{ matrix.cpp }} `
+            -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_CXX_STANDARD_REQUIRED=ON `
+            -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_EXTENSIONS=OFF `
+            -DCMAKE_C_FLAGS=${{ matrix.flags }} -DCMAKE_CXX_FLAGS=${{ matrix.flags }} `
+            -DTARGET_VENDOR=linux -DTARGET_SYSTEM=linux -DTARGET_ARCHITECTURE=${{ matrix.arch }} `
+            -DCATALYST_CORE_INSTALL=ON
+
+      - name: Compile Core dependency
+        run: cmake --build target/ci --parallel
+
+      - name: Verify installed Core consumption
+        if: matrix.arch == 'x64'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $prefix = Join-Path (Resolve-Path target/ci).Path 'core-package'
+          cmake --install target/ci --prefix "$prefix"
+
+          # Isolate source-built artifacts from the package-consumption build.
+          $output = 'build/linux/linux/${{ matrix.arch }}/release'
+          Move-Item $output target/ci/source-output
+          cmake -S . -B target/ci-package -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ `
+            -DCMAKE_C_STANDARD=${{ matrix.c }} -DCMAKE_CXX_STANDARD=${{ matrix.cpp }} `
+            -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_CXX_STANDARD_REQUIRED=ON `
+            -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_EXTENSIONS=OFF `
+            -DCMAKE_C_FLAGS=${{ matrix.flags }} -DCMAKE_CXX_FLAGS=${{ matrix.flags }} `
+            -DTARGET_VENDOR=linux -DTARGET_SYSTEM=linux -DTARGET_ARCHITECTURE=${{ matrix.arch }} `
+            -DCATALYST_ARCANE_USE_INSTALLED_CORE=ON "-DCMAKE_PREFIX_PATH=$prefix"
+          cmake --build target/ci-package --parallel
