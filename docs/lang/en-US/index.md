@@ -2,9 +2,11 @@
 
 The universal translator between computers and people.
 
-*Reusable modules and default implementations for CatalystUI.*
+*The file format library for CatalystUI.*
 
-Arcane builds upon [Core](https://github.com/catalystui/lib-core-c) and provides reusable CatalystUI modules. It is in early development (1.0.0-alpha.1); no public module APIs have been defined.
+Arcane is a cross-platform C ABI library for reading, writing, and manipulating digital file formats. Built upon [Core](https://github.com/catalystui/lib-core-c), it focuses on the interpretation and structure of file data rather than the underlying storage mechanism.
+
+Arcane is in early development (1.0.0-alpha.1); no public file format APIs have been defined.
 
 - [View source and build instructions](https://github.com/catalystui/lib-arcane-c)
 - [Assumptions](assumptions/index.md)
