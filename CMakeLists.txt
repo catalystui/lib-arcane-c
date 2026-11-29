@@ -9,20 +9,20 @@ configure("${TARGET_VENDOR}" "${TARGET_SYSTEM}" "${TARGET_ARCHITECTURE}")
 define("cmake/CMakeConfig.h" "cmakecfg.h")
 
 # Reuse parent-provided Core targets, or select source or installed consumption.
-option(CATALYST_ARCANE_USE_INSTALLED_CORE "Consume an installed CatalystCore package" OFF)
+option(CATALYST_ARCANE_USE_INSTALLED_CORE "Consume an installed catalyst-core package" OFF)
 set(CATALYST_CORE_REVISION "79495520f4675ddb167a245b006301319cb1a4a1" CACHE STRING "Core source revision")
 if(NOT TARGET Catalyst::catalyst)
     if(CATALYST_ARCANE_USE_INSTALLED_CORE)
-        find_package(CatalystCore 1.0.0 EXACT CONFIG REQUIRED GLOBAL)
+        find_package(catalyst-core 1.0.0 EXACT CONFIG REQUIRED GLOBAL)
     else()
         include(FetchContent)
         FetchContent_Declare(
-            CatalystCore
+            catalyst-core
             GIT_REPOSITORY https://github.com/catalystui/lib-core-c.git
             GIT_TAG "${CATALYST_CORE_REVISION}"
             GIT_SUBMODULES cmake
         )
-        FetchContent_MakeAvailable(CatalystCore)
+        FetchContent_MakeAvailable(catalyst-core)
     endif()
 endif()
 if(NOT TARGET Catalyst::catalyst)

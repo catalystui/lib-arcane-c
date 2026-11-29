@@ -51,7 +51,7 @@ The current build compiles the source-built Core dependency; Arcane has no modul
 Arcane reuses parent-provided Core targets when available. Otherwise, CMake fetches a pinned Core source revision automatically. Use `CATALYST_CORE_REVISION` to select another revision, or point to a local Core checkout with its own submodules initialized:
 
 ```powershell
-cmake --preset aclang17-darwin24.6-arm64 -DFETCHCONTENT_SOURCE_DIR_CATALYSTCORE="../lib-core-c"
+cmake --preset aclang17-darwin24.6-arm64 -DFETCHCONTENT_SOURCE_DIR_CATALYST-CORE="../lib-core-c"
 ```
 
 To use an installed Core package instead:
