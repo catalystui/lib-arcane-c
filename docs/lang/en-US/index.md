@@ -29,7 +29,7 @@ Arcane provides portable C ABI contracts for reading, writing, and manipulating 
 Arcane aims to make structured file data accessible to CatalystUI applications through consistent, format-specific interfaces.
 
 > [!NOTE]
-> Arcane is in early development (1.0.0-alpha.1). The build infrastructure and Core dependency integration are in place; file format modules are not yet implemented.
+> Arcane is in early development (1.0.0-alpha.1). CFXMLLIB provides a bounded reader for a UTF-8 XML 1.0 subset.
 
 ## Getting Started
 
