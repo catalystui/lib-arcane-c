@@ -35,4 +35,23 @@ if(NOT TARGET Catalyst::catalyst)
     message(FATAL_ERROR "Arcane requires the Core target Catalyst::catalyst.")
 endif()
 
-# Module targets and their specific Core dependencies will be defined here.
+foreach(DEPENDENCY Catalyst::catte_static Catalyst::catte_shared)
+    if(NOT TARGET ${DEPENDENCY})
+        message(FATAL_ERROR "CFJSNLIB requires the Core target ${DEPENDENCY}.")
+    endif()
+endforeach()
+
+add_library(cfjsnlib_shared SHARED)
+add_library(cfjsnlib_static STATIC)
+configure_target(
+    NAME cfjsn
+    TARGETS cfjsnlib_shared cfjsnlib_static
+    SOURCES src/cfjsnlib.cpp
+)
+target_compile_definitions(cfjsnlib_shared PRIVATE CFJSNLIB_EXPORTS INTERFACE CFJSNLIB_USE_DLL)
+foreach(KIND shared static)
+    set(TARGET_NAME "cfjsnlib_${KIND}")
+    target_include_directories(${TARGET_NAME} PUBLIC "${PROJECT_SOURCE_DIR}/include")
+    target_link_libraries(${TARGET_NAME} PUBLIC Catalyst::catalyst PRIVATE Catalyst::catte_${KIND})
+    add_library(Catalyst::cfjsn_${KIND} ALIAS ${TARGET_NAME})
+endforeach()
