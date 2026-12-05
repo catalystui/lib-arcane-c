@@ -15,7 +15,14 @@
         {
             "title": "API Reference",
             "path": "/api-reference",
-            "alignment": "block"
+            "alignment": "block",
+            "children": [
+                {
+                    "title": "CFYMLLIB",
+                    "path": "/api-reference/cfymllib",
+                    "alignment": "block"
+                }
+            ]
         }
     ]
 }

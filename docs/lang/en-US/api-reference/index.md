@@ -2,4 +2,4 @@
 
 Reference documentation for the public APIs of CatalystUI Arcane.
 
-No public Arcane module APIs have been introduced yet.
+- [CFYMLLIB](/api-reference/cfymllib/): bounded UTF-8 YAML configuration reading.
