@@ -35,4 +35,23 @@ if(NOT TARGET Catalyst::catalyst)
     message(FATAL_ERROR "Arcane requires the Core target Catalyst::catalyst.")
 endif()
 
-# Module targets and their specific Core dependencies will be defined here.
+foreach(DEPENDENCY Catalyst::catte_static Catalyst::catte_shared)
+    if(NOT TARGET ${DEPENDENCY})
+        message(FATAL_ERROR "CFINILIB requires the Core target ${DEPENDENCY}.")
+    endif()
+endforeach()
+
+add_library(cfinilib_shared SHARED)
+add_library(cfinilib_static STATIC)
+configure_target(
+    NAME cfini
+    TARGETS cfinilib_shared cfinilib_static
+    SOURCES src/cfinilib.cpp
+)
+target_compile_definitions(cfinilib_shared PRIVATE CFINILIB_EXPORTS INTERFACE CFINILIB_USE_DLL)
+foreach(KIND shared static)
+    set(TARGET_NAME "cfinilib_${KIND}")
+    target_include_directories(${TARGET_NAME} PUBLIC "${PROJECT_SOURCE_DIR}/include")
+    target_link_libraries(${TARGET_NAME} PUBLIC Catalyst::catalyst PRIVATE Catalyst::catte_${KIND})
+    add_library(Catalyst::cfini_${KIND} ALIAS ${TARGET_NAME})
+endforeach()

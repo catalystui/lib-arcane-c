@@ -15,7 +15,14 @@
         {
             "title": "API Reference",
             "path": "/api-reference",
-            "alignment": "block"
+            "alignment": "block",
+            "children": [
+                {
+                    "title": "CFINILIB",
+                    "path": "/api-reference/cfinilib",
+                    "alignment": "block"
+                }
+            ]
         }
     ]
 }
