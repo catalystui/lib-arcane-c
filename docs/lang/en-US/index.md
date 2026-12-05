@@ -29,7 +29,7 @@ Arcane provides portable C ABI contracts for reading, writing, and manipulating 
 Arcane aims to make structured file data accessible to CatalystUI applications through consistent, format-specific interfaces.
 
 > [!NOTE]
-> Arcane is in early development (1.0.0-alpha.1). The build infrastructure and Core dependency integration are in place; file format modules are not yet implemented.
+> Arcane is in early development (1.0.0-alpha.1). CFINILIB provides an initial bounded UTF-8 INI reader. Writing and the other format modules are not yet implemented.
 
 ## Getting Started
 
