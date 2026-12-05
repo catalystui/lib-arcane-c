@@ -8,6 +8,8 @@ metadata("arcane" 1 0 0 "alpha.1" "Reusable C ABI modules for CatalystUI.")
 configure("${TARGET_VENDOR}" "${TARGET_SYSTEM}" "${TARGET_ARCHITECTURE}")
 define("cmake/CMakeConfig.h" "cmakecfg.h")
 
+option(CATALYST_ARCANE_BUILD_TESTS "Build Arcane's standalone verification programs" ${PROJECT_IS_TOP_LEVEL})
+
 # Reuse parent-provided Core targets, or select source or installed consumption.
 option(CATALYST_ARCANE_USE_INSTALLED_CORE "Consume an installed catalyst-core package" OFF)
 set(CATALYST_CORE_REVISION "v1.0.0-beta.5" CACHE STRING "Core source revision")
@@ -55,3 +57,8 @@ foreach(KIND shared static)
     target_link_libraries(${TARGET_NAME} PUBLIC Catalyst::catalyst PRIVATE Catalyst::catte_${KIND})
     add_library(Catalyst::cfjsn_${KIND} ALIAS ${TARGET_NAME})
 endforeach()
+
+if(CATALYST_ARCANE_BUILD_TESTS)
+    define_test_executables()
+    target_link_libraries(test_cfjsnlib PRIVATE Catalyst::cfjsn_static)
+endif()
