@@ -35,4 +35,23 @@ if(NOT TARGET Catalyst::catalyst)
     message(FATAL_ERROR "Arcane requires the Core target Catalyst::catalyst.")
 endif()
 
-# Module targets and their specific Core dependencies will be defined here.
+foreach(DEPENDENCY Catalyst::catte_static Catalyst::catte_shared)
+    if(NOT TARGET ${DEPENDENCY})
+        message(FATAL_ERROR "CFYMLLIB requires the Core target ${DEPENDENCY}.")
+    endif()
+endforeach()
+
+add_library(cfymllib_shared SHARED)
+add_library(cfymllib_static STATIC)
+configure_target(
+    NAME cfyml
+    TARGETS cfymllib_shared cfymllib_static
+    SOURCES src/cfymllib.cpp
+)
+target_compile_definitions(cfymllib_shared PRIVATE CFYMLLIB_EXPORTS INTERFACE CFYMLLIB_USE_DLL)
+foreach(KIND shared static)
+    set(TARGET_NAME "cfymllib_${KIND}")
+    target_include_directories(${TARGET_NAME} PUBLIC "${PROJECT_SOURCE_DIR}/include")
+    target_link_libraries(${TARGET_NAME} PUBLIC Catalyst::catalyst PRIVATE Catalyst::catte_${KIND})
+    add_library(Catalyst::cfyml_${KIND} ALIAS ${TARGET_NAME})
+endforeach()
