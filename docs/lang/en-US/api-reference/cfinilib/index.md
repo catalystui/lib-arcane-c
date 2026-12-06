@@ -13,6 +13,8 @@ Record spans are byte offsets and lengths relative to the caller's original buff
 
 The optional document layer does not change record parsing. It stores only spans borrowed from immutable UTF-8 input or edits; retain their bytes until all documents, snapshots and returned views that refer to them stop using them. A null value is explicit; imported literal `null` stays text. For section lookup only, ASCII `A`–`Z` fold by default, with other bytes exact. Supply an equality callback to use the application's Unicode comparison rules. Keys always match exact bytes. The root has numeric identifier zero, and no name. A removed section identifier expires and its slot can be reused. Callers synchronize access and supply valid aligned, nonoverlapping object, byte, array, and output storage. Name and key spans are nonempty valid UTF-8; each value text span is valid UTF-8. A section identifier passed to a value operation must refer to the root or a currently live named section. Arcane allocates no memory and owns no buffers.
 
+Legacy debug INI is an independent opt-in import; neither the strict reader nor its document import changes. It accepts valid UTF-8 with an optional UTF-8 BOM, borrows the original bytes, and uses the old debug configuration's line and lookup rules. The caller supplies the bytes; this library does not open files, inspect the environment, cache lookups, or decode other encodings.
+
 ## Summary
 
 - [`CFINILIB_RECORD_KIND`](#cfinilib_record_kind)
@@ -33,6 +35,8 @@ The optional document layer does not change record parsing. It stores only spans
 - [`cfini_document_remove_value`](#cfini_document_remove_value)
 - [`cfini_document_import`](#cfini_document_import)
 - [`cfini_document_copy`](#cfini_document_copy)
+- [`cfini_document_import_legacy_debug`](#cfini_document_import_legacy_debug)
+- [`cfini_document_find_legacy_debug_value`](#cfini_document_find_legacy_debug_value)
 
 ## Types
 
@@ -333,3 +337,43 @@ Copies the document's structure to independent storage, preserving active sectio
 | `0x90050200` | Buffer overflow | Destination entry capacity is insufficient. | — |
 | `0x90050300` | Buffer overflow | Destination cannot represent a live section identifier. | — |
 | `0x00050400` | Success | Structure copied. | — |
+
+### cfini_document_import_legacy_debug
+
+```c
+CATALYST_RESULT cfini_document_import_legacy_debug(CFINILIB_DOCUMENT* document, const CATALYST_BYTE* input, CATALYST_NUINT length, CATALYST_NUINT* error_offset);
+```
+
+Trims .NET whitespace around lines, section names, keys and values. It skips blank lines, full-line semicolon comments and non-heading lines without an equals sign. A trimmed line starting with `[` and ending with `]` changes the current section; an empty bracketed name returns to the root. A named section is stored only when it has an entry. The first equals sign splits an entry; an empty key is permitted. Section and key names match exact bytes; later duplicates win. Empty values become explicit null. The first ASCII-case-insensitive `null` sequence also becomes null when no preceding or following UTF-16 unit is a letter (`Lu`, `Ll`, `Lt`, `Lm`, `Lo`) or decimal digit (`Nd`). The private category table uses [UnicodeData 15.0.0](https://www.unicode.org/Public/15.0.0/ucd/UnicodeData.txt) ([Unicode data terms](https://www.unicode.org/license.txt)); supplementary scalars do not count as letters or digits here because the legacy predicate examines individual UTF-16 units. Other text remains unchanged. The C++ equivalent is `ini_document_import_legacy_debug`.
+
+**Parameters:**  
+`document`: Writable initialized empty document; success installs exact section comparison, replacing any supplied callback and context. On failure the document remains empty with its original callback and context.  
+`input`: Borrowed immutable UTF-8 bytes, retained until no document, snapshot or lookup refers to them. Invalid UTF-8 is reported without substitution.  
+`length`: Accessible bytes; input may be null when zero.  
+`error_offset`: Writable zero-based byte offset including any BOM; on success set to length.
+
+**Context:** `0x06`  
+**Results:**
+
+| Result | Status | Operation | Detail |
+| --- | --- | --- | --- |
+| `0x00060100` | Success | All legacy entries imported. | — |
+| `0x83060200` | Malformed input | UTF-8 validation failed at the reported byte. | — |
+| `0x90060300` | Buffer overflow | The entry's section did not fit; offset points at that entry. | — |
+| `0x90060400` | Buffer overflow | The entry did not fit; offset points at that entry. | — |
+
+### cfini_document_find_legacy_debug_value
+
+```c
+CATALYST_BOOL cfini_document_find_legacy_debug_value(const CFINILIB_DOCUMENT* document, CFINILIB_SPAN section, CFINILIB_SPAN key, CFINILIB_VALUE* value);
+```
+
+Checks the root first and uses the named section only when the key is absent from the root. An explicit null in the root shadows a sectional value. The C++ equivalent is `ini_document_find_legacy_debug_value`.
+
+**Parameters:**  
+`document`: A document successfully imported with `cfini_document_import_legacy_debug`, or its copy.  
+`section`: Exact borrowed section name, or an empty span for root-only lookup.  
+`key`: Exact borrowed key; an empty key is permitted.  
+`value`: Writable value receiving a borrowed text span or explicit null.
+
+**Returns:** True for a present key, including explicit null. False leaves the output unchanged.

@@ -101,6 +101,12 @@ CFINILIB_API CATALYST_RESULT cfini_document_import(CFINILIB_DOCUMENT* document, 
 /** Copies document structure independently while retaining borrowed text. */
 CFINILIB_API CATALYST_RESULT cfini_document_copy(const CFINILIB_DOCUMENT* source, CFINILIB_DOCUMENT* destination);
 
+/** Imports borrowed UTF-8 using the legacy debug INI grammar and exact section names. */
+CFINILIB_API CATALYST_RESULT cfini_document_import_legacy_debug(CFINILIB_DOCUMENT* document, const CATALYST_BYTE* input, CATALYST_NUINT length, CATALYST_NUINT* error_offset);
+
+/** Finds a legacy debug key in the root first and then in the requested section. */
+CFINILIB_API CATALYST_BOOL cfini_document_find_legacy_debug_value(const CFINILIB_DOCUMENT* document, CFINILIB_SPAN section, CFINILIB_SPAN key, CFINILIB_VALUE* value);
+
 #ifdef __cplusplus
 }
 #endif

@@ -71,5 +71,14 @@ namespace catalyst {
     inline RESULT ini_document_copy(const INI_DOCUMENT* source, INI_DOCUMENT* destination) {
         return cfini_document_copy(source, destination);
     }
+    /** Imports borrowed UTF-8 using the legacy debug INI grammar and exact section names. */
+    inline RESULT ini_document_import_legacy_debug(INI_DOCUMENT* document, const BYTE* input, NUINT length, NUINT* error_offset) {
+        return cfini_document_import_legacy_debug(document, input, length, error_offset);
+    }
+
+    /** Finds a legacy debug key in the root first and then in the requested section. */
+    inline BOOL ini_document_find_legacy_debug_value(const INI_DOCUMENT* document, INI_SPAN section, INI_SPAN key, INI_VALUE* value) {
+        return cfini_document_find_legacy_debug_value(document, section, key, value);
+    }
 }
 #endif
