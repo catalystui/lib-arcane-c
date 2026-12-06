@@ -23,7 +23,7 @@ Built upon the foundational representations and operations provided by [Core](ht
 ## Development Status
 
 > [!NOTE]
-> Arcane is in early development (1.0.0-alpha.1). Separate modules provide bounded UTF-8 readers for INI, JSON/JSONC, TOML, XML, and YAML. See each module's API reference for the supported subset. Writing is not implemented.
+> Arcane is in early development (1.0.0-alpha.1). Separate modules provide bounded UTF-8 readers for INI, JSON/JSONC, TOML, XML, and YAML. CFINILIB also supports caller-owned INI document lookup, editing, and structural snapshots. See each module's API reference for the supported subset. Writing is not implemented.
 
 ## Getting Started
 

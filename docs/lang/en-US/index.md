@@ -29,7 +29,7 @@ Arcane provides portable C ABI contracts for reading, writing, and manipulating 
 Arcane aims to make structured file data accessible to CatalystUI applications through consistent, format-specific interfaces.
 
 > [!NOTE]
-> Arcane is in early development (1.0.0-alpha.1). Separate modules provide bounded UTF-8 readers for INI, JSON/JSONC, TOML, XML, and YAML. See each module's API reference for the supported subset. Writing is not implemented.
+> Arcane is in early development (1.0.0-alpha.1). Separate modules provide bounded UTF-8 readers for INI, JSON/JSONC, TOML, XML, and YAML. CFINILIB also supports caller-owned INI document lookup, editing, and structural snapshots. See each module's API reference for the supported subset. Writing is not implemented.
 
 ## Getting Started
 
