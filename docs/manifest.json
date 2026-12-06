@@ -15,7 +15,34 @@
         {
             "title": "API Reference",
             "path": "/api-reference",
-            "alignment": "block"
+            "alignment": "block",
+            "children": [
+                {
+                    "title": "CFINILIB",
+                    "path": "/api-reference/cfinilib",
+                    "alignment": "block"
+                },
+                {
+                    "title": "CFJSNLIB",
+                    "path": "/api-reference/cfjsnlib",
+                    "alignment": "block"
+                },
+                {
+                    "title": "CFTMLLIB",
+                    "path": "/api-reference/cftmllib",
+                    "alignment": "block"
+                },
+                {
+                    "title": "CFXMLLIB",
+                    "path": "/api-reference/cfxmllib",
+                    "alignment": "block"
+                },
+                {
+                    "title": "CFYMLLIB",
+                    "path": "/api-reference/cfymllib",
+                    "alignment": "block"
+                }
+            ]
         }
     ]
 }

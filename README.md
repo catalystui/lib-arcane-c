@@ -23,7 +23,7 @@ Built upon the foundational representations and operations provided by [Core](ht
 ## Development Status
 
 > [!NOTE]
-> Arcane is in early development (1.0.0-alpha.1). The shared build environment and Core dependency are in place; no public file format APIs or Arcane library binaries have been introduced.
+> Arcane is in early development (1.0.0-alpha.1). Separate modules provide bounded UTF-8 readers for INI, JSON/JSONC, TOML, XML, and YAML. See each module's API reference for the supported subset. Writing is not implemented.
 
 ## Getting Started
 
@@ -44,7 +44,7 @@ cmake --preset aclang17-darwin24.6-arm64
 cmake --build --preset aclang17-darwin24.6-arm64-release
 ```
 
-The current build compiles the source-built Core dependency; Arcane has no module targets yet. Presets depend on the installed toolchain and do not guarantee runtime support.
+The build produces separate static and shared variants of each format module. Presets depend on the installed toolchain and do not guarantee runtime support.
 
 ### Core Dependency
 
@@ -60,7 +60,7 @@ To use an installed Core package instead:
 cmake --preset aclang17-darwin24.6-arm64 -DCATALYST_ARCANE_USE_INSTALLED_CORE=ON -DCMAKE_PREFIX_PATH="/path/to/core/package"
 ```
 
-Use a compatible target, toolchain, and build configuration. Future Arcane modules will consume the relevant namespaced Core targets, matching static and shared dependencies.
+Use a compatible target, toolchain, and build configuration. Arcane modules consume the relevant namespaced Core targets, matching static and shared dependencies.
 
 ## AI-Assisted Development
 
