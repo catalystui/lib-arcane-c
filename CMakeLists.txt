@@ -8,6 +8,8 @@ metadata("arcane" 1 0 0 "alpha.1" "Reusable C ABI modules for CatalystUI.")
 configure("${TARGET_VENDOR}" "${TARGET_SYSTEM}" "${TARGET_ARCHITECTURE}")
 define("cmake/CMakeConfig.h" "cmakecfg.h")
 
+option(CATALYST_ARCANE_BUILD_TESTS "Build Arcane's standalone verification programs" ${PROJECT_IS_TOP_LEVEL})
+
 # Reuse parent-provided Core targets, or select source or installed consumption.
 option(CATALYST_ARCANE_USE_INSTALLED_CORE "Consume an installed catalyst-core package" OFF)
 set(CATALYST_CORE_REVISION "v1.0.0-beta.6" CACHE STRING "Core source revision")
@@ -35,4 +37,28 @@ if(NOT TARGET Catalyst::catalyst)
     message(FATAL_ERROR "Arcane requires the Core target Catalyst::catalyst.")
 endif()
 
-# Module targets and their specific Core dependencies will be defined here.
+foreach(DEPENDENCY Catalyst::catte_static Catalyst::catte_shared)
+    if(NOT TARGET ${DEPENDENCY})
+        message(FATAL_ERROR "CFINILIB requires the Core target ${DEPENDENCY}.")
+    endif()
+endforeach()
+
+add_library(cfinilib_shared SHARED)
+add_library(cfinilib_static STATIC)
+configure_target(
+    NAME cfini
+    TARGETS cfinilib_shared cfinilib_static
+    SOURCES src/cfinilib.cpp
+)
+target_compile_definitions(cfinilib_shared PRIVATE CFINILIB_EXPORTS INTERFACE CFINILIB_USE_DLL)
+foreach(KIND shared static)
+    set(TARGET_NAME "cfinilib_${KIND}")
+    target_include_directories(${TARGET_NAME} PUBLIC "${PROJECT_SOURCE_DIR}/include")
+    target_link_libraries(${TARGET_NAME} PUBLIC Catalyst::catalyst PRIVATE Catalyst::catte_${KIND})
+    add_library(Catalyst::cfini_${KIND} ALIAS ${TARGET_NAME})
+endforeach()
+
+if(CATALYST_ARCANE_BUILD_TESTS)
+    define_test_executables()
+    target_link_libraries(test_cfinilib PRIVATE Catalyst::cfini_static)
+endif()
