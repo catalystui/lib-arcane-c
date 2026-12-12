@@ -2,4 +2,4 @@
 
 Reference documentation for the public APIs of CatalystUI Arcane.
 
-No public Arcane module APIs have been introduced yet.
+- [CFXMLLIB](/api-reference/cfxmllib/): bounded UTF-8 XML reading.
